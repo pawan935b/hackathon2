@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Personalized Study System</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background: #f5f7fa;
+    color: #333;
+  }
+  header {
+    background: #4a90e2;
+    color: white;
+    padding: 1rem 2rem;
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  section {
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+    margin-bottom: 2rem;
+  }
+  h2 {
+    margin-top: 0;
+    color: #4a90e2;
+  }
+  label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  input[type="file"] {
+    padding: 0.5rem 0;
+  }
+  button {
+    background: #4a90e2;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 1rem;
+  }
+  button:hover {
+    background: #357ABD;
+  }
+  #analytics {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  #recommendations {
+    font-style: italic;
+    color: #666;
+  }
+  .quiz-question {
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  Personalized Study System
+</header>
+
+<main>
+  <section id="document-processing">
+    <h2>1. Upload Study Material</h2>
+    <label for="file-upload">Select document (PDF, DOCX, TXT):</label>
+    <input type="file" id="file-upload" accept=".pdf,.docx,.txt" />
+    <button id="process-btn">Process Document</button>
+    <p id="file-status"></p>
+  </section>
+
+  <section id="assessment-generation">
+    <h2>2. Automated Assessments</h2>
+    <button id="generate-assessment-btn">Generate Quiz</button>
+    <div id="quiz-container">
+      <!-- Quiz questions will be dynamically added here -->
+    </div>
+  </section>
+
+  <section id="progress-analytics">
+    <h2>3. Progress Analytics</h2>
+    <div id="analytics">
+      No data yet.
+    </div>
+  </section>
+
+  <section id="study-recommendations">
+    <h2>4. AI-driven Study Recommendations</h2>
+    <div id="recommendations">
+      Upload material and complete assessments to get recommendations.
+    </div>
+  </section>
+</main>
+
+<script>
+  // Basic frontend logic placeholders
+
+  const fileUpload = document.getElementById('file-upload');
+  const processBtn = document.getElementById('process-btn');
+  const fileStatus = document.getElementById('file-status');
+
+  const generateQuizBtn = document.getElementById('generate-assessment-btn');
+  const quizContainer = document.getElementById('quiz-container');
+
+  const analyticsDiv = document.getElementById('analytics');
+  const recommendationsDiv = document.getElementById('recommendations');
+
+  let uploadedFile = null;
+  let quizData = [];
+  let progress = {
+    completedQuizzes: 0,
+    correctAnswers: 0,
+    totalQuestions: 0
+  };
+
+  processBtn.addEventListener('click', () => {
+    if (!fileUpload.files.length) {
+      fileStatus.textContent = 'Please select a file first.';
+      fileStatus.style.color = 'red';
+      return;
+    }
+    uploadedFile = fileUpload.files[0];
+    fileStatus.textContent = `File "${uploadedFile.name}" processed successfully! (Simulated)`;
+    fileStatus.style.color = 'green';
+  });
+
+  generateQuizBtn.addEventListener('click', () => {
+    if (!uploadedFile) {
+      alert('Please upload and process a document first.');
+      return;
+    }
+    // Simulate quiz generation with dummy data
+    quizData = [
+      { question: "What is the main topic of the document?", options: ["Topic A", "Topic B", "Topic C"], answer: 1 },
+      { question: "How many chapters does the document contain?", options: ["3", "5", "7"], answer: 2 }
+    ];
+    progress.totalQuestions = quizData.length;
+    renderQuiz();
+  });
+
+  function renderQuiz() {
+    quizContainer.innerHTML = '';
+    quizData.forEach((q, idx) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'quiz-question';
+      qDiv.innerHTML = `
+        <p><strong>Q${idx + 1}:</strong> ${q.question}</p>
+        ${q.options.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label>`).join('<br>')}
+      `;
+      quizContainer.appendChild(qDiv);
+    });
+    const submitBtn = document.createElement('button');
+    submitBtn.textContent = 'Submit Quiz';
+    submitBtn.onclick = gradeQuiz;
+    quizContainer.appendChild(submitBtn);
+  }
+
+  function gradeQuiz() {
+    let correctCount = 0;
+    for (let i = 0; i < quizData.length; i++) {
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      if (selected && parseInt(selected.value) === quizData[i].answer) {
+        correctCount++;
+      }
+    }
+    progress.completedQuizzes++;
+    progress.correctAnswers += correctCount;
+    updateAnalytics();
+    updateRecommendations();
+    alert(`You scored ${correctCount} out of ${quizData.length}.`);
+    quizContainer.innerHTML = '';
+  }
+
+  function updateAnalytics() {
+    const accuracy = progress.correctAnswers / (progress.completedQuizzes * progress.totalQuestions) * 100 || 0;
+    analyticsDiv.innerHTML = `
+      <p>Quizzes Completed: ${progress.completedQuizzes}</p>
+      <p>Total Questions Answered: ${progress.completedQuizzes * progress.totalQuestions}</p>
+      <p>Correct Answers: ${progress.correctAnswers}</p>
+      <p>Accuracy: ${accuracy.toFixed(2)}%</p>
+    `;
+  }
+
+  function updateRecommendations() {
+    const accuracy = progress.correctAnswers / (progress.completedQuizzes * progress.totalQuestions) * 100 || 0;
+    if (accuracy < 50) {
+      recommendationsDiv.textContent = 'We recommend reviewing the main concepts and retaking quizzes for better understanding.';
+    } else if (accuracy < 80) {
+      recommendationsDiv.textContent = 'Good progress! Focus on weak areas and try more practice questions.';
+    } else {
+      recommendationsDiv.textContent = 'Excellent! You are mastering the material well. Keep it up!';
+    }
+  }
+</script>
+
+</body>
+</html>
